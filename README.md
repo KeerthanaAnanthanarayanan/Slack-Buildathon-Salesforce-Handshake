@@ -10,7 +10,7 @@ A fictional banking operations demonstration designed to coordinate payment mism
 
 No real bank, payment network, Salesforce org or financial data is connected. The demo never transfers money or automatically corrects payments.
 
-## Proposed workflow
+## Architecture (sandbox build)
 
 ```mermaid
 flowchart LR
@@ -23,6 +23,12 @@ flowchart LR
   F --> H[Investigate in thread]
   G --> H
   H --> I[Record outcome and resolve]
+  E --> J[Weekday overdue-case scan]
+  J --> K{Overdue, unresolved, not escalated?}
+  K -->|Yes| L[Manager review alert in reconciliation channel]
+  L --> M[Mark case Escalated]
+  M --> H
+  K -->|No| N[Skip]
 ```
 
 **Case lifecycle:** New → Assigned → Investigating → Resolved. Blocked cases remain open for manual follow-up.
@@ -35,6 +41,7 @@ flowchart LR
 | Slack Lists | Central case tracking, status and ownership if available |
 | Channels and threads | Triage, investigation and collaboration |
 | Forms | Required reference, payment type, exception type, date, urgency and description |
+| Scheduled Workflow Builder + List filters | Escalate overdue, unresolved cases once to the reconciliation channel; human manager reviews |
 | Manual review | Verify evidence and approve case resolution |
 
 ## Current progress
@@ -42,9 +49,13 @@ flowchart LR
 - [x] Define problem, selected topic and architecture
 - [x] Set up a demo Slack workspace (as reported by the project owner)
 - [x] Document fictional sample data and MVP plan
-- [ ] Create and configure exception List (subject to plan and permissions)
-- [ ] Build and test Workflow Builder intake
-- [ ] Test case assignment, investigation and resolution
+- [x] Create and configure Exceptions List in the developer sandbox
+- [x] Build and test Workflow Builder intake
+- [x] Test case assignment, investigation and resolution
+- [x] Publish the automatic difference calculation and validate a synthetic ₹900 − ₹870 = ₹30 example
+- [x] Publish Automatic Manager Escalation (native list filters and per-item actions)
+- [x] Verify scheduled manager escalation: one qualifying synthetic case alerted and marked Escalated; resolved and previously escalated cases skipped
+- [ ] Final end-to-end regression
 - [ ] Record and publish approved demo evidence
 
 ## Project documentation
@@ -53,4 +64,4 @@ flowchart LR
 - [Fictional payment log](sample-data/payment-log.csv)
 - [Fictional settlement report](sample-data/settlement-report.csv)
 
-This is an independent Buildathon portfolio project in development. No official submission, final result or completed automation is claimed. All examples are fictional.
+This is an independent Buildathon portfolio project in development. No official submission or final result is claimed. Implemented automation is described with its verification status. All examples are fictional.
