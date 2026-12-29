@@ -63,7 +63,7 @@ flowchart TD
 
 ## Mandatory closure validation
 
-The separate **Mandatory Closure Validation** workflow is published in the developer sandbox. It starts when Status changes to Resolved or the Completed checkbox changes. It selects the changed list item by ID, then uses a structured AI decision (REOPEN or KEEP) to evaluate current field values. An attempted closure requires a nonblank Assignee, Outcome, Supporting evidence link, and checked Closure reviewed checkbox. When incomplete, the native update action sets only Status = Investigating and Completed = No on the same item. A valid closure is left unchanged; no payment changes occur.
+The separate **Mandatory Closure Validation** workflow is published in the developer sandbox. It starts when Status changes to Resolved or the Completed checkbox changes. It selects the changed list item by ID, then uses a structured AI decision (REOPEN, KEEP or VERIFY_OWNER) to evaluate status, completion, outcome, evidence and review. The first matching native branch reopens incomplete closures or leaves non-closure changes untouched; otherwise a native empty-assignee check reopens the item if ownership is missing. This avoids passing an empty person variable to the AI step. An attempted closure requires a nonblank Assignee, Outcome, Supporting evidence link, and checked Closure reviewed checkbox. When incomplete, the native update action sets only Status = Investigating and Completed = No on the same item. A valid closure is left unchanged; no payment changes occur.
 
 ```mermaid
 flowchart TD
@@ -79,12 +79,13 @@ Acceptance tests, 29 Dec 2026 (synthetic records; final list states verified):
 
 | Case | Attempt | Final result |
 |---|---|---|
-| CLOSE-QA-001 | Resolved with missing outcome | Investigating; Completed unchecked |
+| CLOSE-QA-001 | Resolved and completion checked with missing outcome (retest) | Investigating; Completed unchecked |
 | CLOSE-QA-002 | Completed checked without closure review | Investigating; Completed unchecked |
 | CLOSE-QA-003 | Resolved and Completed with all four fields | Resolved; Completed checked |
 | CLOSE-QA-004 | Resolved with missing supporting evidence | Investigating; Completed unchecked |
+| CLOSE-QA-005 | Resolved and Completed without assignee; other criteria present | Automatically Investigating; Completed unchecked after native ownership fix |
 
-Limitations: This is a reactive, AI-assisted sandbox guard, not an atomic database validation rule; incomplete closure may be visible briefly and AI output can be inaccurate. A supporting evidence link is required; attachments alone do not satisfy this implementation. It checks presence and the recorded review flag, not evidence authenticity or the reviewer's identity. It does not scan historical closures or synchronize valid Status and Completed values. The missing-assignee test CLOSE-QA-005 on 29 Dec did not automatically reopen during the observed window; QA was manually reopened and documented. Intake assigns an owner automatically, but direct List edits still require manual ownership validation. Human verification remains required.
+Limitations: This is a reactive, AI-assisted sandbox guard, not an atomic database validation rule; incomplete closure may be visible briefly and AI output can be inaccurate. A supporting evidence link is required; attachments alone do not satisfy this implementation. It checks presence and the recorded review flag, not evidence authenticity or the reviewer's identity. It does not scan historical closures or synchronize valid Status and Completed values. The original missing-assignee run failed input validation; the native ownership branch was published and the retest passed. Intake assigns an owner automatically; edits outside a closure attempt are not continuously scanned. The missing-outcome retest was confirmed after checking Completed. Human verification remains required.
 
 ## Final regression and management view (29 December 2026)
 
