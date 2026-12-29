@@ -31,7 +31,7 @@ flowchart LR
   O --> P{Owner, outcome, evidence and review present?}
   P -->|Yes| I[Retain resolved case]
   P -->|Incomplete outcome, evidence or review| Q[Reopen to Investigating; uncheck Completed]
-  P -->|Missing owner| W[Manual ownership check; guard needs repair]
+  P -->|Missing owner| Q
   Q --> H
   E --> J[Weekday overdue-case scan]
   J --> K{Overdue, unresolved, not escalated?}
@@ -73,7 +73,7 @@ flowchart LR
 - [x] Verify mismatch detection, duplicate guard, category routing and end-to-end lifecycle (27–28 Dec)
 - [x] Verify scheduled daily review summary (29 Dec); previous task-tracking fault corrected
 - [x] Refresh management dashboard snapshot (29 Dec)
-- [ ] Missing-assignee closure guard: negative test did not automatically reopen; manually reopened QA item
+- [x] Repair and retest missing-assignee closure guard using native ownership check; all five synthetic closure scenarios confirmed in their expected final states
 - [ ] Record and publish approved demo evidence
 
 ## Project documentation
