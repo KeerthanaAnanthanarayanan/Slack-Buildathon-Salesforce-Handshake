@@ -14,18 +14,24 @@ No real bank, payment network, Salesforce org or financial data is connected. Th
 
 ```mermaid
 flowchart LR
-  A[Mock payment log] --> C[Analyst compares records]
+  A[Mock payment log] --> C[AI compares posted sample reports]
   B[Mock settlement report] --> C
-  C --> D[Workflow intake form]
-  D --> E[Slack List case]
-  D --> F[Channel summary]
+  C --> R[Human verifies findings]
+  R --> D[Workflow intake form]
+  D --> S{Exact reference exists?}
+  S -->|Yes| T[Private duplicate warning]
+  S -->|No| E[Create one owned Slack List case]
+  E --> F[Central and category notifications]
+  E --> U[Recalculate difference on amount change]
+  E --> V[Live list views and dated dashboard]
   E --> G[Triage assigns owner]
   F --> H[Investigate in thread]
   G --> H
   H --> O[Attempt closure]
   O --> P{Owner, outcome, evidence and review present?}
   P -->|Yes| I[Retain resolved case]
-  P -->|No| Q[Reopen to Investigating; uncheck Completed]
+  P -->|Incomplete outcome, evidence or review| Q[Reopen to Investigating; uncheck Completed]
+  P -->|Missing owner| W[Manual ownership check; guard needs repair]
   Q --> H
   E --> J[Weekday overdue-case scan]
   J --> K{Overdue, unresolved, not escalated?}
@@ -47,6 +53,9 @@ flowchart LR
 | Forms | Required reference, payment type, exception type, date, urgency and description |
 | Scheduled Workflow Builder + List filters | Escalate overdue, unresolved cases once to the reconciliation channel; human manager reviews |
 | Mandatory Closure Validation (AI decision + native list update) | Reopen incomplete closure attempts; require assignee, outcome, supporting evidence link and checked closure review |
+| AI detection | Advisory comparison when sample reports are posted with the batch marker |
+| Native exact-reference lookup | Blocks sequential duplicate intake submissions |
+| Live List views + dated Canvas | Management visibility and scheduled overdue summary |
 | Manual review | Verify evidence and approve case resolution |
 
 ## Current progress
@@ -61,7 +70,10 @@ flowchart LR
 - [x] Publish Automatic Manager Escalation (native list filters and per-item actions)
 - [x] Verify scheduled manager escalation: one qualifying synthetic case alerted and marked Escalated; resolved and previously escalated cases skipped
 - [x] Publish and test Mandatory Closure Validation: missing outcome, evidence, or review rejected; complete case retained as Resolved
-- [ ] Final end-to-end regression
+- [x] Verify mismatch detection, duplicate guard, category routing and end-to-end lifecycle (27–28 Dec)
+- [x] Verify scheduled daily review summary (29 Dec); previous task-tracking fault corrected
+- [x] Refresh management dashboard snapshot (29 Dec)
+- [ ] Missing-assignee closure guard: negative test did not automatically reopen; manually reopened QA item
 - [ ] Record and publish approved demo evidence
 
 ## Project documentation
