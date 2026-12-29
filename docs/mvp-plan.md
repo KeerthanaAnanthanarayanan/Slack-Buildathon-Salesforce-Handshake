@@ -84,7 +84,11 @@ Acceptance tests, 29 Dec 2026 (synthetic records; final list states verified):
 | CLOSE-QA-003 | Resolved and Completed with all four fields | Resolved; Completed checked |
 | CLOSE-QA-004 | Resolved with missing supporting evidence | Investigating; Completed unchecked |
 
-Limitations: This is a reactive, AI-assisted sandbox guard, not an atomic database validation rule; incomplete closure may be visible briefly and AI output can be inaccurate. A supporting evidence link is required; attachments alone do not satisfy this implementation. It checks presence and the recorded review flag, not evidence authenticity or the reviewer's identity. It does not scan historical closures or synchronize valid Status and Completed values. The missing-assignee condition is configured but has not separately been tested. Human verification remains required.
+Limitations: This is a reactive, AI-assisted sandbox guard, not an atomic database validation rule; incomplete closure may be visible briefly and AI output can be inaccurate. A supporting evidence link is required; attachments alone do not satisfy this implementation. It checks presence and the recorded review flag, not evidence authenticity or the reviewer's identity. It does not scan historical closures or synchronize valid Status and Completed values. The missing-assignee test CLOSE-QA-005 on 29 Dec did not automatically reopen during the observed window; QA was manually reopened and documented. Intake assigns an owner automatically, but direct List edits still require manual ownership validation. Human verification remains required.
+
+## Final regression and management view (29 December 2026)
+
+Existing sandbox evidence was rechecked, not rebuilt. The 28 December native lookup regression verified two duplicate submissions blocked and three unique submissions created exactly three cases. AI comparison verified match, amount mismatch, missing settlement, duplicate source reference, unexpected settlement, and invalid-amount review. RC-302 and QA-20261228-01 show full lifecycle through documented, reviewed closure. Automatic calculation CALC-QA-001 verified INR 900 minus INR 870 equals INR 30. The scheduled daily review posted a summary of four incomplete overdue cases on 29 December at 09:45 IST; individual assignee delivery was not independently checked. The management Canvas snapshot was refreshed: 29 synthetic rows, 22 open, 7 resolved, 2 escalated. Native List views are live; Canvas is a dated snapshot. No organizer submission made.
 
 ## Test checklist
 
