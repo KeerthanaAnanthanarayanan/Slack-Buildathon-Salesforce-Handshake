@@ -22,7 +22,11 @@ flowchart LR
   E --> G[Triage assigns owner]
   F --> H[Investigate in thread]
   G --> H
-  H --> I[Record outcome and resolve]
+  H --> O[Attempt closure]
+  O --> P{Owner, outcome, evidence and review present?}
+  P -->|Yes| I[Retain resolved case]
+  P -->|No| Q[Reopen to Investigating; uncheck Completed]
+  Q --> H
   E --> J[Weekday overdue-case scan]
   J --> K{Overdue, unresolved, not escalated?}
   K -->|Yes| L[Manager review alert in reconciliation channel]
@@ -42,6 +46,7 @@ flowchart LR
 | Channels and threads | Triage, investigation and collaboration |
 | Forms | Required reference, payment type, exception type, date, urgency and description |
 | Scheduled Workflow Builder + List filters | Escalate overdue, unresolved cases once to the reconciliation channel; human manager reviews |
+| Mandatory Closure Validation (AI decision + native list update) | Reopen incomplete closure attempts; require assignee, outcome, supporting evidence link and checked closure review |
 | Manual review | Verify evidence and approve case resolution |
 
 ## Current progress
@@ -55,6 +60,7 @@ flowchart LR
 - [x] Publish the automatic difference calculation and validate a synthetic ₹900 − ₹870 = ₹30 example
 - [x] Publish Automatic Manager Escalation (native list filters and per-item actions)
 - [x] Verify scheduled manager escalation: one qualifying synthetic case alerted and marked Escalated; resolved and previously escalated cases skipped
+- [x] Publish and test Mandatory Closure Validation: missing outcome, evidence, or review rejected; complete case retained as Resolved
 - [ ] Final end-to-end regression
 - [ ] Record and publish approved demo evidence
 
