@@ -22,6 +22,9 @@ The two CSV files contain fictional references only. T-100 appears in both repor
 | Owner | Assigned investigator |
 | Status | New, Assigned, Investigating, Resolved |
 | Outcome | Findings and next action |
+| Supporting evidence | Required reference link for closure |
+| Closure reviewed | Checkbox for human review confirmation |
+| Completed | Native completion checkbox; reset on incomplete closure |
 | Due Date | SLA target date for escalation (calendar date) |
 | Escalation status | Not required, Review required, or Escalated |
 
@@ -58,6 +61,31 @@ flowchart TD
 - A manager must review and document next actions; the automation neither reassigns ownership nor transfers/corrects payments.
 - Acceptance test, 28 Dec 2026: before the run, the native filter preview returned 1 of 24 rows. The scheduled execution at 11:37 UTC posted exactly one alert for fictional `ESC-QA-001` (overdue, Investigating, Review required) and updated it to Escalated while retaining its Investigating status. `ESC-QA-002` (Resolved) and `ESC-QA-003` (already Escalated) remained unchanged and received no new alerts. The repeat iteration shows Completed with no errors; a post-run filter preview returned zero matching rows, verifying the duplicate guard without waiting for another scheduled execution.
 
+## Mandatory closure validation
+
+The separate **Mandatory Closure Validation** workflow is published in the developer sandbox. It starts when Status changes to Resolved or the Completed checkbox changes. It selects the changed list item by ID, then uses a structured AI decision (REOPEN or KEEP) to evaluate current field values. An attempted closure requires a nonblank Assignee, Outcome, Supporting evidence link, and checked Closure reviewed checkbox. When incomplete, the native update action sets only Status = Investigating and Completed = No on the same item. A valid closure is left unchanged; no payment changes occur.
+
+```mermaid
+flowchart TD
+  A[Status becomes Resolved or Completed changes] --> B[Select current Exceptions item by ID]
+  B --> C{Closure attempted?}
+  C -->|No| D[Keep current state]
+  C -->|Yes| E{Assignee, outcome, evidence link and review present?}
+  E -->|Yes| D
+  E -->|No| F[Reopen: Investigating and Completed unchecked]
+```
+
+Acceptance tests, 29 Dec 2026 (synthetic records; final list states verified):
+
+| Case | Attempt | Final result |
+|---|---|---|
+| CLOSE-QA-001 | Resolved with missing outcome | Investigating; Completed unchecked |
+| CLOSE-QA-002 | Completed checked without closure review | Investigating; Completed unchecked |
+| CLOSE-QA-003 | Resolved and Completed with all four fields | Resolved; Completed checked |
+| CLOSE-QA-004 | Resolved with missing supporting evidence | Investigating; Completed unchecked |
+
+Limitations: This is a reactive, AI-assisted sandbox guard, not an atomic database validation rule; incomplete closure may be visible briefly and AI output can be inaccurate. A supporting evidence link is required; attachments alone do not satisfy this implementation. It checks presence and the recorded review flag, not evidence authenticity or the reviewer's identity. It does not scan historical closures or synchronize valid Status and Completed values. The missing-assignee condition is configured but has not separately been tested. Human verification remains required.
+
 ## Test checklist
 
 - Empty required fields rejected.
@@ -66,6 +94,7 @@ flowchart TD
 - Owner and status can be updated.
 - Investigation and outcome are recorded.
 - A resolved case retains the documented outcome.
+- Incomplete attempted closures return to Investigating and Completed is unchecked; valid closures remain unchanged.
 - Manager escalation posts one alert for an overdue, unresolved, not-yet-escalated case and marks it Escalated.
 - Resolved, already Escalated, due-today, future-date and missing-due-date cases are not alerted.
 - Repeated scans skip already Escalated records; human review remains required.
